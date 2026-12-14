@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店面物品存放登記表單</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+
+    <!-- 頁面主要容器 -->
+    <main class="max-w-4xl mx-auto space-y-8">
+        
+        <!-- 1. 表單填寫卡片 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- 卡片標頭 -->
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-5 sm:px-8">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white/15 rounded-xl backdrop-blur-sm">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-wide">物品存放登記表單(承奕先生製作)</h1>
+                            <p class="text-indigo-100 text-sm mt-0.5">請完整填寫以下資訊，標示 <span class="text-amber-300 font-bold">*</span> 為必填欄位</p>
+                        </div>
+                    </div>
+                    <!-- 雲端即時連線狀態標籤 -->
+                    <div id="connectionStatus" class="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 px-3 py-1 text-xs font-semibold text-white">
+                        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                        <span id="connectionText">連線中...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 表單內容 -->
+            <form id="storageForm" novalidate class="p-6 sm:p-8 space-y-6">
+                
+                <!-- 雙欄響應式排版 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 欄位一：店名（下拉式選單，必填） -->
+                    <div class="space-y-1.5">
+                        <label for="storeName" class="block text-sm font-semibold text-slate-700">
+                            店名 <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <select 
+                                id="storeName" 
+                                name="storeName" 
+                                required
+                                class="w-full appearance-none rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 pr-10 text-slate-800 text-sm sm:text-base transition-all duration-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none invalid:text-slate-500"
+                            >
+                                <option value="" disabled selected>請選擇店名</option>
+                                <option value="文衡" class="text-slate-800">文衡</option>
+                                <option value="美術館" class="text-slate-800">美術館</option>
+                                <option value="裕誠" class="text-slate-800">裕誠</option>
+                                <option value="三井" class="text-slate-800">三井</option>
+                                <option value="崇學" class="text-slate-800">崇學</option>
+                                <option value="同盟" class="text-slate-800">同盟</option>
+                            </select>
+                            <!-- 自訂下拉箭頭 -->
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p id="storeNameError" class="hidden text-xs font-medium text-rose-500 flex items-center gap-1 pt-0.5">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            請選擇店名，否則無法提交表單
+                        </p>
+                    </div>
+
+                    <!-- 欄位二：物品名稱（文字輸入框，必填） -->
+                    <div class="space-y-1.5">
+                        <label for="itemName" class="block text-sm font-semibold text-slate-700">
+                            物品名稱 <span class="text-rose-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="itemName" 
+                            name="itemName" 
+                            required
+                            placeholder="例:餐盤"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-800 text-sm sm:text-base placeholder:text-slate-400 transition-all duration-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none"
+                        >
+                        <p id="itemNameError" class="hidden text-xs font-medium text-rose-500 flex items-center gap-1 pt-0.5">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            請輸入物品名稱
+                        </p>
+                    </div>
+
+                    <!-- 欄位三：存放地點（下拉式選單，必填） -->
+                    <div class="space-y-1.5">
+                        <label for="location" class="block text-sm font-semibold text-slate-700">
+                            存放地點 <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <select 
+                                id="location" 
+                                name="location" 
+                                required
+                                class="w-full appearance-none rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 pr-10 text-slate-800 text-sm sm:text-base transition-all duration-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none invalid:text-slate-500"
+                            >
+                                <option value="" disabled selected>請選擇存放地點</option>
+                                <option value="央廚" class="text-slate-800">央廚</option>
+                                <option value="大樹" class="text-slate-800">大樹</option>
+                                <option value="辦公室" class="text-slate-800">辦公室</option>
+                                <option value="麵團工廠" class="text-slate-800">麵團工廠</option>
+                            </select>
+                            <!-- 自訂下拉箭頭 -->
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p id="locationError" class="hidden text-xs font-medium text-rose-500 flex items-center gap-1 pt-0.5">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            請選擇存放地點
+                        </p>
+                    </div>
+
+                    <!-- 欄位四：詳細位置說明（文字輸入框，必填） -->
+                    <div class="space-y-1.5">
+                        <label for="detail" class="block text-sm font-semibold text-slate-700">
+                            詳細位置說明 <span class="text-rose-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="detail" 
+                            name="detail" 
+                            required
+                            placeholder="例:最裡面左手邊"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-800 text-sm sm:text-base placeholder:text-slate-400 transition-all duration-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none"
+                        >
+                        <p id="detailError" class="hidden text-xs font-medium text-rose-500 flex items-center gap-1 pt-0.5">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                            請輸入詳細位置說明
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 提交成功提示訊息（預設隱藏） -->
+                <div id="successBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-emerald-800 text-sm font-medium flex items-center gap-2.5 transition-all duration-300">
+                    <svg class="w-5 h-5 text-emerald-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span id="successText">提交成功！紀錄已同步至雲端並顯示於下方總覽。</span>
+                </div>
+
+                <!-- 錯誤提示訊息（預設隱藏） -->
+                <div id="errorBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-rose-800 text-sm font-medium flex items-center gap-2.5 transition-all duration-300">
+                    <svg class="w-5 h-5 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span id="errorText">操作失敗，請檢查網路連線或 Firebase 資料庫規則。</span>
+                </div>
+
+                <!-- 提交按鈕 -->
+                <div class="pt-2">
+                    <button 
+                        type="submit" 
+                        id="submitBtn"
+                        class="w-full sm:w-auto sm:min-w-[200px] flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-base font-semibold text-white shadow-md shadow-indigo-600/20 transition-all duration-200 hover:bg-indigo-700 hover:shadow-lg hover:shadow-indigo-600/30 active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-indigo-500/30 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <svg id="submitIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span id="submitBtnText">提交表單</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 2. 提交紀錄總覽卡片 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <!-- 卡片標頭 -->
+            <div class="px-6 py-5 sm:px-8 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-800">提交表單總覽紀錄</h2>
+                </div>
+                <span id="recordCount" class="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200/70 px-3 py-1 text-xs sm:text-sm font-semibold text-indigo-700">
+                    共 0 筆
+                </span>
+            </div>
+
+            <!-- 紀錄清單容器 -->
+            <div class="p-0 sm:p-2">
+                <!-- 載入中狀態 -->
+                <div id="loadingState" class="py-14 px-6 text-center">
+                    <div class="mx-auto w-10 h-10 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin mb-3"></div>
+                    <p class="text-slate-500 font-medium text-sm">正在同步雲端資料...</p>
+                </div>
+
+                <!-- 桌面版表格 (md 以上顯示) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-6">店名</th>
+                                <th class="py-3.5 px-4">物品名稱</th>
+                                <th class="py-3.5 px-4">存放地點</th>
+                                <th class="py-3.5 px-4">詳細位置說明</th>
+                                <th class="py-3.5 px-4">登記時間</th>
+                                <th class="py-3.5 px-6 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- JavaScript 動態產生資料列 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 手機版卡片清單 (md 以下顯示) -->
+                <div id="recordCardList" class="md:hidden divide-y divide-slate-100">
+                    <!-- JavaScript 動態產生卡片 -->
+                </div>
+
+                <!-- 空狀態畫面 -->
+                <div id="emptyState" class="hidden py-14 px-6 text-center">
+                    <div class="mx-auto w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                    </div>
+                    <p class="text-slate-600 font-semibold text-base">目前尚無登記紀錄</p>
+                    <p class="text-slate-400 text-sm mt-1">填寫上方表單後，雲端紀錄將會即時同步顯示在這裡</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁尾說明 -->
+        <footer class="text-center text-xs text-slate-400 pb-6">
+            資料透過 Firebase Realtime Database 雲端即時同步，支援多人同時瀏覽、新增與刪除。
+        </footer>
+    </main>
+
+    <!-- 引入 Firebase v10 Modular SDK (支援 ES Module 直接在瀏覽器執行) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // Firebase 專案連線設定
+        const firebaseConfig = {
+            apiKey: "AIzaSyCm4iEqV7b9340W7CdPg63FrKzITPw9JAo",
+            authDomain: "save-7fdc1.firebaseapp.com",
+            // 若您的 Realtime Database 建立於美國區域，請改為 "https://save-7fdc1-default-rtdb.firebaseio.com"
+            // 或直接從 Firebase 控制台的 Realtime Database 頁面最上方複製網址貼上
+            databaseURL: "https://save-7fdc1-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "save-7fdc1",
+            storageBucket: "save-7fdc1.firebasestorage.app",
+            messagingSenderId: "390444540599",
+            appId: "1:390444540599:web:2711b3b9f1479b1d9ea332"
+        };
+
+        // 初始化 Firebase 與 Realtime Database
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const recordsRef = ref(db, 'records');
+        const connectedRef = ref(db, '.info/connected');
+
+        // 取得 DOM 元素
+        const form = document.getElementById('storageForm');
+        const storeNameInput = document.getElementById('storeName');
+        const itemNameInput = document.getElementById('itemName');
+        const locationInput = document.getElementById('location');
+        const detailInput = document.getElementById('detail');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+
+        const storeNameError = document.getElementById('storeNameError');
+        const itemNameError = document.getElementById('itemNameError');
+        const locationError = document.getElementById('locationError');
+        const detailError = document.getElementById('detailError');
+
+        const connectionDot = document.getElementById('connectionDot');
+        const connectionText = document.getElementById('connectionText');
+        const successBanner = document.getElementById('successBanner');
+        const successText = document.getElementById('successText');
+        const errorBanner = document.getElementById('errorBanner');
+        const errorText = document.getElementById('errorText');
+
+        const recordCount = document.getElementById('recordCount');
+        const recordTableBody = document.getElementById('recordTableBody');
+        const recordCardList = document.getElementById('recordCardList');
+        const emptyState = document.getElementById('emptyState');
+        const loadingState = document.getElementById('loadingState');
+
+        let bannerTimer = null;
+
+        /**
+         * 防止 XSS 注入的文字跳脫函式
+         * @param {string} str 
+         * @returns {string}
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str ?? '';
+            return div.innerHTML;
+        }
+
+        /**
+         * 取得格式化後的目前時間（YYYY/MM/DD HH:mm）
+         * @returns {string}
+         */
+        function getFormattedNow() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            return `${yyyy}/${mm}/${dd} ${hh}:${min}`;
+        }
+
+        /**
+         * 顯示成功或錯誤提示橫幅
+         * @param {'success'|'error'} type 
+         * @param {string} message 
+         */
+        function showBanner(type, message) {
+            if (bannerTimer) clearTimeout(bannerTimer);
+            successBanner.classList.add('hidden');
+            errorBanner.classList.add('hidden');
+
+            if (type === 'success') {
+                successText.textContent = message;
+                successBanner.classList.remove('hidden');
+            } else {
+                errorText.textContent = message;
+                errorBanner.classList.remove('hidden');
+            }
+
+            bannerTimer = setTimeout(() => {
+                successBanner.classList.add('hidden');
+                errorBanner.classList.add('hidden');
+            }, 3500);
+        }
+
+        /**
+         * 更新右上角連線狀態指示器
+         * @param {'connected'|'connecting'|'error'} status 
+         */
+        function setConnectionStatus(status) {
+            if (status === 'connected') {
+                connectionDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                connectionText.textContent = '雲端即時連線中';
+            } else if (status === 'error') {
+                connectionDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                connectionText.textContent = '連線失敗';
+            } else {
+                connectionDot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+                connectionText.textContent = '連線中...';
+            }
+        }
+
+        /**
+         * 根據存放地點回傳對應的標籤樣式
+         * @param {string} location 
+         * @returns {string}
+         */
+        function getLocationBadgeClass(location) {
+            const map = {
+                '央廚': 'bg-amber-50 text-amber-700 border-amber-200',
+                '大樹': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                '辦公室': 'bg-blue-50 text-blue-700 border-blue-200',
+                '麵團工廠': 'bg-purple-50 text-purple-700 border-purple-200'
+            };
+            return map[location] || 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+
+        /**
+         * 渲染紀錄總覽（同時更新桌面版表格與手機版卡片）
+         * @param {Array} records 
+         */
+        function renderRecords(records) {
+            loadingState.classList.add('hidden');
+            recordCount.textContent = `共 ${records.length} 筆`;
+
+            if (records.length === 0) {
+                recordTableBody.innerHTML = '';
+                recordCardList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 桌面版表格 HTML
+            recordTableBody.innerHTML = records.map(record => `
+                <tr class="hover:bg-slate-50/80 transition-colors duration-150">
+                    <td class="py-4 px-6 font-semibold text-slate-800 whitespace-nowrap">
+                        ${escapeHtml(record.storeName)}
+                    </td>
+                    <td class="py-4 px-4 font-medium text-slate-700">
+                        ${escapeHtml(record.itemName)}
+                    </td>
+                    <td class="py-4 px-4 whitespace-nowrap">
+                        <span class="inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-semibold ${getLocationBadgeClass(record.location)}">
+                            ${escapeHtml(record.location)}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-slate-600">
+                        ${escapeHtml(record.detail)}
+                    </td>
+                    <td class="py-4 px-4 text-xs text-slate-400 whitespace-nowrap">
+                        ${escapeHtml(record.createdAt)}
+                    </td>
+                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <button 
+                            type="button" 
+                            data-id="${escapeHtml(record.id)}"
+                            class="delete-btn inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 transition-all duration-150 hover:bg-rose-600 hover:text-white hover:border-rose-600 active:scale-95"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            刪除
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // 手機版卡片清單 HTML
+            recordCardList.innerHTML = records.map(record => `
+                <div class="p-5 space-y-3 hover:bg-slate-50/70 transition-colors">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-base font-bold text-slate-800">${escapeHtml(record.storeName)}</span>
+                            <span class="inline-flex items-center rounded-lg border px-2 py-0.5 text-xs font-semibold ${getLocationBadgeClass(record.location)}">
+                                ${escapeHtml(record.location)}
+                            </span>
+                        </div>
+                        <button 
+                            type="button" 
+                            data-id="${escapeHtml(record.id)}"
+                            class="delete-btn inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-600 active:bg-rose-600 active:text-white"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            刪除
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1.5 text-sm">
+                        <p><span class="text-slate-400">物品名稱：</span><span class="font-medium text-slate-700">${escapeHtml(record.itemName)}</span></p>
+                        <p><span class="text-slate-400">詳細位置：</span><span class="text-slate-600">${escapeHtml(record.detail)}</span></p>
+                    </div>
+                    <p class="text-xs text-slate-400 pt-1">登記時間：${escapeHtml(record.createdAt)}</p>
+                </div>
+            `).join('');
+
+            // 綁定所有刪除按鈕事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteRecord(btn.dataset.id, btn));
+            });
+        }
+
+        /**
+         * 從 Firebase 刪除指定 ID 的紀錄（所有線上使用者會即時同步移除）
+         * @param {string} id 
+         * @param {HTMLButtonElement} btn 
+         */
+        async function deleteRecord(id, btn) {
+            if (!id) return;
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = '刪除中...';
+
+            try {
+                await remove(ref(db, 'records/' + id));
+                showBanner('success', '已從雲端刪除該筆紀錄。');
+            } catch (err) {
+                console.error('刪除紀錄失敗:', err);
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                showBanner('error', '刪除失敗，請確認網路連線或資料庫權限設定。');
+            }
+        }
+
+        // 監聽 Firebase 連線狀態
+        onValue(connectedRef, (snap) => {
+            if (snap.val() === true) {
+                setConnectionStatus('connected');
+            } else {
+                setConnectionStatus('connecting');
+            }
+        });
+
+        // 即時監聽雲端 records 資料節點變化
+        onValue(recordsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (!data) {
+                renderRecords([]);
+                return;
+            }
+
+            // 將物件轉為陣列，並依照 timestamp 由新到舊排序
+            const records = Object.entries(data).map(([id, value]) => ({
+                id,
+                ...value
+            })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            renderRecords(records);
+        }, (error) => {
+            console.error('讀取雲端資料失敗:', error);
+            loadingState.classList.add('hidden');
+            setConnectionStatus('error');
+            showBanner('error', '無法讀取雲端資料，請確認 databaseURL 與資料庫安全性規則是否已設為測試模式。');
+        });
+
+        /**
+         * 設定單一欄位的錯誤狀態
+         * @param {HTMLElement} input 
+         * @param {HTMLElement} errorEl 
+         * @param {boolean} hasError 
+         */
+        function setFieldError(input, errorEl, hasError) {
+            if (hasError) {
+                input.classList.add('border-rose-400', 'focus:border-rose-500', 'focus:ring-rose-500/15');
+                input.classList.remove('border-slate-300', 'focus:border-indigo-500', 'focus:ring-indigo-500/15');
+                errorEl.classList.remove('hidden');
+            } else {
+                input.classList.remove('border-rose-400', 'focus:border-rose-500', 'focus:ring-rose-500/15');
+                input.classList.add('border-slate-300', 'focus:border-indigo-500', 'focus:ring-indigo-500/15');
+                errorEl.classList.add('hidden');
+            }
+        }
+
+        // 當使用者重新輸入或選擇時，即時清除該欄位的錯誤提示
+        storeNameInput.addEventListener('change', () => setFieldError(storeNameInput, storeNameError, false));
+        itemNameInput.addEventListener('input', () => setFieldError(itemNameInput, itemNameError, false));
+        locationInput.addEventListener('change', () => setFieldError(locationInput, locationError, false));
+        detailInput.addEventListener('input', () => setFieldError(detailInput, detailError, false));
+
+        // 監聽表單提交事件
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const storeName = storeNameInput.value.trim();
+            const itemName = itemNameInput.value.trim();
+            const location = locationInput.value.trim();
+            const detail = detailInput.value.trim();
+
+            // 驗證所有必填欄位
+            const isStoreInvalid = !storeName;
+            const isItemInvalid = !itemName;
+            const isLocationInvalid = !location;
+            const isDetailInvalid = !detail;
+
+            setFieldError(storeNameInput, storeNameError, isStoreInvalid);
+            setFieldError(itemNameInput, itemNameError, isItemInvalid);
+            setFieldError(locationInput, locationError, isLocationInvalid);
+            setFieldError(detailInput, detailError, isDetailInvalid);
+
+            if (isStoreInvalid || isItemInvalid || isLocationInvalid || isDetailInvalid) {
+                return;
+            }
+
+            // 進入提交載入狀態
+            submitBtn.disabled = true;
+            submitBtnText.textContent = '同步寫入中...';
+
+            try {
+                // 使用 push() 產生唯一 key，再寫入資料至雲端
+                const newRecordRef = push(recordsRef);
+                await set(newRecordRef, {
+                    storeName,
+                    itemName,
+                    location,
+                    detail,
+                    createdAt: getFormattedNow(),
+                    timestamp: Date.now()
+                });
+
+                form.reset();
+                showBanner('success', '提交成功！紀錄已即時同步至雲端。');
+            } catch (err) {
+                console.error('寫入雲端失敗:', err);
+                showBanner('error', '提交失敗，請檢查網路連線或 Firebase Realtime Database 規則。');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtnText.textContent = '提交表單';
+            }
+        });
+    </script>
+</body>
+</html>
